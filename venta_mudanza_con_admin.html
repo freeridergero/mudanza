@@ -1,0 +1,699 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F5F0E8;--warm-white:#FDFAF5;--text-dark:#1A1714;--text-mid:#5C5549;
+  --text-light:#9C9188;--accent:#C84B2F;--accent-light:#F5DDD8;
+  --gold:#B8860B;--gold-light:#FFF4D6;--green:#2D6A4F;--green-light:#D8F3DC;
+  --border:#E0D9CE;--card-bg:#FFFEF9;--admin:#1A1714;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;}
+
+/* LOCK SCREEN */
+#lock-screen{position:fixed;inset:0;background:var(--text-dark);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;}
+.lock-logo{font-family:'Playfair Display',serif;font-size:28px;color:#FDFAF5;text-align:center;margin-bottom:8px;}
+.lock-sub{font-size:13px;color:#9C9188;margin-bottom:40px;text-align:center;}
+.lock-card{background:#252220;border-radius:20px;padding:28px 24px;width:100%;max-width:340px;}
+.lock-label{font-size:11px;letter-spacing:0.08em;color:#9C9188;text-transform:uppercase;margin-bottom:8px;}
+.lock-input{width:100%;padding:13px 16px;background:#1A1714;border:1px solid #3A3530;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#FDFAF5;outline:none;margin-bottom:12px;-webkit-appearance:none;}
+.lock-input::placeholder{color:#5C5549;}
+.lock-input:focus{border-color:#6B6158;}
+.lock-hint{font-size:12px;color:#5C5549;margin-bottom:20px;}
+.lock-btn{width:100%;padding:15px;background:#FDFAF5;color:#1A1714;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;}
+.lock-btn:active{opacity:0.9;}
+.lock-err{font-size:12px;color:#E24B4A;margin-top:8px;text-align:center;min-height:18px;}
+.lock-guest{margin-top:16px;text-align:center;font-size:13px;color:#6B6158;cursor:pointer;text-decoration:underline;}
+
+/* HEADER */
+header{background:var(--warm-white);border-bottom:1px solid var(--border);padding:20px 16px 0;position:sticky;top:0;z-index:100;}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+h1{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text-dark);line-height:1.2;}
+.admin-badge{background:var(--text-dark);color:var(--cream);font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;white-space:nowrap;display:flex;align-items:center;gap:5px;cursor:pointer;}
+.admin-badge svg{width:12px;height:12px;}
+.stats{font-size:12px;color:var(--text-light);margin-bottom:14px;}
+.stats span{font-weight:500;color:var(--text-mid);}
+.search-bar{display:flex;align-items:center;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:8px 12px;gap:8px;margin-bottom:14px;}
+.search-bar input{background:none;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text-dark);width:100%;}
+.search-bar input::placeholder{color:var(--text-light);}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none;}
+.filters::-webkit-scrollbar{display:none;}
+.filter-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--warm-white);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-mid);cursor:pointer;white-space:nowrap;}
+.filter-btn.active{background:var(--text-dark);color:var(--cream);border-color:var(--text-dark);font-weight:500;}
+
+/* GRID */
+main{padding:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.product-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;position:relative;}
+.product-card:active{transform:scale(0.98);}
+.product-card.sold{opacity:0.65;}
+.img-placeholder{width:100%;aspect-ratio:1;background:#EDE8DF;display:flex;align-items:center;justify-content:center;font-size:36px;}
+.product-card img.thumb{width:100%;aspect-ratio:1;object-fit:cover;display:block;}
+.status-badge{position:absolute;top:8px;left:8px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
+.status-badge.vendido{background:var(--text-dark);color:var(--cream);}
+.status-badge.reservado{background:var(--gold);color:#fff;}
+.cond-badge{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:500;}
+.cond-badge.Excelente{background:var(--green-light);color:var(--green);}
+.cond-badge.Muy-bueno{background:var(--gold-light);color:var(--gold);}
+.cond-badge.Bueno{background:#EFF0F6;color:#4B4E6D;}
+.product-info{padding:10px 12px 12px;}
+.product-name{font-size:13px;font-weight:500;color:var(--text-dark);line-height:1.3;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.product-price{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--accent);}
+.product-price.struck{text-decoration:line-through;color:var(--text-light);font-size:14px;}
+.category-tag{font-size:11px;color:var(--text-light);margin-top:2px;}
+.sold-overlay{position:absolute;inset:0;background:rgba(26,23,20,0.45);display:flex;align-items:center;justify-content:center;}
+.sold-overlay span{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:white;letter-spacing:0.1em;text-transform:uppercase;border:2px solid white;padding:4px 12px;transform:rotate(-15deg);display:block;}
+.empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text-light);}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,23,20,0.6);z-index:200;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.sheet{background:var(--warm-white);border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow-y:auto;animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0;}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:var(--cream);border:1px solid var(--border);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-mid);}
+.carousel{position:relative;overflow:hidden;margin-top:12px;}
+.carousel-track{display:flex;transition:transform 0.3s ease;}
+.carousel-img{min-width:100%;aspect-ratio:4/3;object-fit:cover;}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-dark);}
+.car-btn.prev{left:10px;}.car-btn.next{right:10px;}
+.carousel-dots{display:flex;justify-content:center;gap:5px;padding:8px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:background 0.2s;}
+.dot.active{background:var(--text-dark);}
+.modal-content{padding:20px 20px 0;}
+.modal-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--text-dark);margin-bottom:6px;line-height:1.25;}
+.modal-price{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.modal-price.struck{text-decoration:line-through;color:var(--text-light);font-size:20px;}
+.modal-badges{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.modal-badge{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;}
+.modal-desc{font-size:14px;color:var(--text-mid);line-height:1.6;margin-bottom:16px;}
+.modal-delivery{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-mid);background:var(--cream);padding:10px 14px;border-radius:10px;margin-bottom:20px;}
+.modal-actions{display:flex;flex-direction:column;gap:10px;padding-bottom:32px;}
+.btn-wa{background:#25D366;color:#fff;border:none;border-radius:14px;padding:15px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;}
+.btn-status{border:1.5px solid var(--border);background:var(--warm-white);color:var(--text-mid);border-radius:14px;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;}
+.btn-status.active-vendido{background:var(--text-dark);color:var(--cream);border-color:var(--text-dark);}
+.btn-status.active-reservado{background:var(--gold-light);color:var(--gold);border-color:var(--gold);}
+.status-row{display:flex;gap:8px;}.status-row button{flex:1;}
+.btn-delete{color:var(--accent);background:var(--accent-light);border:none;border-radius:10px;padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;width:100%;}
+.admin-section-title{font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-light);margin-bottom:10px;margin-top:4px;}
+.status-banner{padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14px;font-weight:500;text-align:center;}
+
+/* ADD PANEL */
+.add-sheet{background:var(--warm-white);border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:16px 20px 40px;animation:slideUp 0.3s ease;}
+.add-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin-bottom:20px;color:var(--text-dark);}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:11px;font-weight:500;color:var(--text-mid);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text-dark);background:var(--cream);outline:none;-webkit-appearance:none;}
+.form-group textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.img-upload-area{border:1.5px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--text-light);font-size:13px;background:var(--cream);cursor:pointer;position:relative;}
+.img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;}
+.img-preview-item{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;}
+.img-preview-item img{width:100%;height:100%;object-fit:cover;}
+.remove-img{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.7);color:white;border:none;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.btn-submit{background:var(--text-dark);color:var(--cream);border:none;border-radius:14px;padding:15px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;width:100%;margin-top:8px;}
+.btn-cancel{background:none;border:1px solid var(--border);color:var(--text-mid);border-radius:14px;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;width:100%;margin-top:8px;}
+
+/* FAB */
+.fab{position:fixed;bottom:20px;right:20px;width:52px;height:52px;border-radius:50%;background:var(--text-dark);color:var(--cream);border:none;font-size:24px;cursor:pointer;z-index:150;display:flex;align-items:center;justify-content:center;}
+.fab.hidden{display:none;}
+
+/* ADMIN MENU */
+.admin-menu-overlay{display:none;position:fixed;inset:0;background:rgba(26,23,20,0.5);z-index:180;}
+.admin-menu-overlay.open{display:block;}
+.admin-menu{position:fixed;bottom:0;left:0;right:0;background:var(--warm-white);border-radius:20px 20px 0 0;padding:20px;z-index:190;animation:slideUp 0.25s ease;}
+.admin-menu-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);font-size:15px;color:var(--text-dark);cursor:pointer;}
+.admin-menu-item:last-child{border-bottom:none;}
+.admin-menu-item svg{width:20px;height:20px;color:var(--text-mid);}
+.admin-menu-item.danger{color:var(--accent);}
+
+@media(min-width:480px){
+  main{grid-template-columns:repeat(3,1fr);max-width:900px;margin:0 auto;}
+  .sheet,.add-sheet{max-width:480px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-logo">Gran Liquidación<br>por Mudanza</div>
+  <div class="lock-sub">Ingresá para continuar</div>
+  <div class="lock-card">
+    <div class="lock-label">Contraseña de admin</div>
+    <input class="lock-input" type="password" id="admin-pw-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')tryAdmin()">
+    <div class="lock-hint">Si sos visitante, podés entrar sin contraseña</div>
+    <button class="lock-btn" onclick="tryAdmin()">Entrar como admin</button>
+    <div class="lock-err" id="lock-err"></div>
+    <div class="lock-guest" onclick="enterGuest()">Continuar como visitante →</div>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <h1>Gran Liquidación<br>por Mudanza</h1>
+    <div id="mode-badge"></div>
+  </div>
+  <div class="stats" id="stats-bar"></div>
+  <div class="search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search-input" placeholder="Buscar productos..." oninput="filterProducts()">
+  </div>
+  <div class="filters" id="filter-container"></div>
+</header>
+
+<main id="product-grid"></main>
+
+<button class="fab hidden" id="fab" onclick="openAddPanel()">＋</button>
+
+<!-- Product Modal -->
+<div class="overlay" id="product-modal" onclick="handleOverlayClick(event,'product-modal')">
+  <div class="sheet" id="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div style="position:relative;">
+      <div class="carousel" id="modal-carousel">
+        <div class="carousel-track" id="carousel-track"></div>
+        <button class="car-btn prev" id="car-prev" onclick="carMove(-1)">‹</button>
+        <button class="car-btn next" id="car-next" onclick="carMove(1)">›</button>
+      </div>
+      <div class="carousel-dots" id="carousel-dots"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-content">
+      <div id="modal-status-banner" style="display:none;" class="status-banner"></div>
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-price" id="modal-price"></div>
+      <div class="modal-badges" id="modal-badges"></div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-delivery" id="modal-delivery" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="modal-delivery-text"></span>
+      </div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Panel -->
+<div class="overlay" id="add-panel" onclick="handleOverlayClick(event,'add-panel')">
+  <div class="add-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div class="add-title" style="margin:0">Agregar producto</div>
+      <button onclick="closeAddPanel()" style="background:none;border:none;font-size:22px;color:var(--text-mid);cursor:pointer">✕</button>
+    </div>
+    <div class="img-upload-area">
+      <div style="font-size:28px;margin-bottom:8px">📷</div>
+      <div style="font-weight:500;color:var(--text-mid);margin-bottom:4px">Subir fotos</div>
+      <div>Tocá para agregar imágenes</div>
+      <input type="file" accept="image/*" multiple onchange="handleImages(event)">
+    </div>
+    <div class="img-preview-grid" id="img-preview-grid"></div>
+    <div class="form-group" style="margin-top:14px">
+      <label>Nombre del producto</label>
+      <input type="text" id="form-name" placeholder="Ej: Sillón living 3 cuerpos">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Precio ($)</label>
+        <input type="number" id="form-price" placeholder="500000">
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="form-category">
+          <option value="Muebles">Muebles</option>
+          <option value="Electrodomésticos">Electrodomésticos</option>
+          <option value="Tecnología">Tecnología</option>
+          <option value="Bazar y Deco">Bazar y Deco</option>
+          <option value="Otros">Otros</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="form-condition">
+          <option>Excelente</option>
+          <option>Muy bueno</option>
+          <option>Bueno</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Entrega</label>
+        <input type="text" id="form-delivery" placeholder="Ej: Mayo 2026">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Descripción</label>
+      <textarea id="form-desc" placeholder="Medidas, marca, detalles..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>WhatsApp (sin +)</label>
+      <input type="text" id="form-whatsapp" placeholder="5491123456789">
+    </div>
+    <button class="btn-submit" onclick="submitProduct()">Publicar producto</button>
+    <button class="btn-cancel" onclick="closeAddPanel()">Cancelar</button>
+  </div>
+</div>
+
+<!-- Admin menu (gear icon) -->
+<div class="admin-menu-overlay" id="admin-menu-overlay" onclick="closeAdminMenu()"></div>
+<div id="admin-menu" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--warm-white);border-radius:20px 20px 0 0;padding:20px 20px 36px;z-index:190;animation:slideUp 0.25s ease;max-width:480px;margin:0 auto;">
+  <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:600;margin-bottom:16px;color:var(--text-dark);">Panel admin</div>
+  <div class="admin-menu-item" onclick="closeAdminMenu();openAddPanel();">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Agregar nuevo producto
+  </div>
+  <div class="admin-menu-item" onclick="closeAdminMenu();changePassword();">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    Cambiar contraseña admin
+  </div>
+  <div class="admin-menu-item danger" onclick="closeAdminMenu();logoutAdmin();">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    Cerrar sesión admin
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'mudanza_products_v3';
+const PW_KEY = 'mudanza_admin_pw';
+const DEFAULT_PW = 'mudanza2026';
+const EMOJIS = {Muebles:'🪑',Electrodomésticos:'🏠',Tecnología:'📺','Bazar y Deco':'🪴',Otros:'📦'};
+
+let products = [];
+let isAdmin = false;
+let currentFilter = 'Todos';
+let currentSearch = '';
+let selectedProduct = null;
+let carouselIndex = 0;
+let pendingImages = [];
+
+async function getAdminPw() {
+  try {
+    const r = await window.storage.get(PW_KEY);
+    return r && r.value ? r.value : DEFAULT_PW;
+  } catch(e) { return DEFAULT_PW; }
+}
+
+async function tryAdmin() {
+  const val = document.getElementById('admin-pw-input').value;
+  const pw = await getAdminPw();
+  if (val === pw) {
+    isAdmin = true;
+    document.getElementById('lock-screen').style.display = 'none';
+    updateAdminUI();
+    await loadProducts();
+  } else {
+    document.getElementById('lock-err').textContent = 'Contraseña incorrecta';
+    document.getElementById('admin-pw-input').style.borderColor = '#E24B4A';
+    setTimeout(() => {
+      document.getElementById('lock-err').textContent = '';
+      document.getElementById('admin-pw-input').style.borderColor = '#3A3530';
+    }, 2500);
+  }
+}
+
+function enterGuest() {
+  isAdmin = false;
+  document.getElementById('lock-screen').style.display = 'none';
+  updateAdminUI();
+  loadProducts();
+}
+
+function updateAdminUI() {
+  const badge = document.getElementById('mode-badge');
+  if (isAdmin) {
+    badge.innerHTML = `<div class="admin-badge" onclick="openAdminMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M5.34 5.34L3.93 6.75M20 12h-2M6 12H4M17.66 17.66l1.41 1.41M6.75 17.25L5.34 18.66M12 18v2M12 4V2"/></svg>
+      Admin
+    </div>`;
+    document.getElementById('fab').classList.remove('hidden');
+  } else {
+    badge.innerHTML = `<div style="font-size:12px;color:var(--text-light);padding:4px 0;">Visitante</div>`;
+    document.getElementById('fab').classList.add('hidden');
+  }
+}
+
+function logoutAdmin() {
+  isAdmin = false;
+  updateAdminUI();
+  if (selectedProduct) closeModal();
+}
+
+async function changePassword() {
+  const newPw = prompt('Nueva contraseña:');
+  if (!newPw || newPw.trim().length < 4) { alert('La contraseña debe tener al menos 4 caracteres.'); return; }
+  try {
+    await window.storage.set(PW_KEY, newPw.trim());
+    alert('Contraseña actualizada.');
+  } catch(e) { alert('Error al guardar.'); }
+}
+
+function openAdminMenu() {
+  document.getElementById('admin-menu').style.display = 'block';
+  document.getElementById('admin-menu-overlay').classList.add('open');
+}
+function closeAdminMenu() {
+  document.getElementById('admin-menu').style.display = 'none';
+  document.getElementById('admin-menu-overlay').classList.remove('open');
+}
+
+async function loadProducts() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY);
+    products = r && r.value ? JSON.parse(r.value) : getSamples();
+    if (!r || !r.value) await saveProducts();
+  } catch(e) { products = getSamples(); }
+  render();
+}
+
+async function saveProducts() {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(products)); } catch(e) {}
+}
+
+function getSamples() {
+  return [
+    {id:1,name:'Juego Mesa y Sillas comedor Petiribi Macizo',price:2750000,category:'Muebles',condition:'Excelente',description:'Silla Wishbone Petiribi x4. Mesa Valquiria 1,60 x 0,80 Petiribi macizo a medida.',delivery:'Mayo 2026',status:'disponible',images:[],emoji:'🪑',whatsapp:''},
+    {id:2,name:'Sillón Living Alta Densidad',price:1500000,category:'Muebles',condition:'Excelente',description:'Sillón en L, espuma de alta densidad, tela gris marengo.',delivery:'Mayo 2026',status:'disponible',images:[],emoji:'🛋️',whatsapp:''},
+    {id:3,name:'TV Samsung 55"',price:1500000,category:'Tecnología',condition:'Excelente',description:'Smart TV Samsung 55 pulgadas, 4K. Con control remoto original y base.',delivery:'Mayo 2026',status:'reservado',images:[],emoji:'📺',whatsapp:''},
+    {id:4,name:'Mesa Exterior',price:850000,category:'Muebles',condition:'Muy bueno',description:'Mesa de madera para exterior con 4 sillas.',delivery:'Mayo 2026',status:'disponible',images:[],emoji:'🌿',whatsapp:''},
+    {id:5,name:'Cómoda Petiribi',price:980000,category:'Muebles',condition:'Excelente',description:'Cómoda de madera maciza Petiribi con 4 cajones. 120x45x80 cm.',delivery:'Mayo 2026',status:'vendido',images:[],emoji:'🪵',whatsapp:''},
+    {id:6,name:'Heladera Samsung',price:1200000,category:'Electrodomésticos',condition:'Muy bueno',description:'Heladera Samsung frost-free, 400L. Excelente funcionamiento.',delivery:'Mayo 2026',status:'disponible',images:[],emoji:'🧊',whatsapp:''},
+    {id:7,name:'Sommier Diván Freestyle',price:750000,category:'Muebles',condition:'Bueno',description:'2 plazas con cajones. 140x190 cm. Colchón incluido.',delivery:'Mayo 2026',status:'disponible',images:[],emoji:'🛏️',whatsapp:''},
+    {id:8,name:'Coche Travel System Chicco',price:650000,category:'Otros',condition:'Muy bueno',description:'Sistema de viaje completo: coche + silla para auto. Poco uso.',delivery:'Mayo 2026',status:'disponible',images:[],emoji:'👶',whatsapp:''},
+  ];
+}
+
+function fmt(n) { return '$ ' + Number(n).toLocaleString('es-AR'); }
+
+function render() {
+  const cats = ['Todos', ...new Set(products.map(p => p.category))];
+  document.getElementById('filter-container').innerHTML = cats.map(c =>
+    `<button class="filter-btn${currentFilter===c?' active':''}" onclick="setFilter('${c}')">${c}</button>`
+  ).join('');
+
+  const total = products.length;
+  const sold = products.filter(p=>p.status==='vendido').length;
+  const reserved = products.filter(p=>p.status==='reservado').length;
+  const avail = total - sold - reserved;
+  document.getElementById('stats-bar').innerHTML =
+    `<span>${avail} disponibles</span> · <span>${sold} vendidos</span>${reserved?` · <span>${reserved} reservados</span>`:''}`;
+
+  let filtered = products.filter(p => {
+    const mc = currentFilter==='Todos' || p.category===currentFilter;
+    const ms = !currentSearch || p.name.toLowerCase().includes(currentSearch.toLowerCase());
+    return mc && ms;
+  });
+
+  const grid = document.getElementById('product-grid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state"><div style="font-size:36px">🔍</div><p style="margin-top:8px;font-size:14px">No se encontraron productos</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const hasImg = p.images && p.images.length > 0;
+    const imgHtml = hasImg
+      ? `<img class="thumb" src="${p.images[0]}" alt="${p.name}">`
+      : `<div class="img-placeholder">${p.emoji||'📦'}</div>`;
+    const condKey = p.condition.replace(' ', '-');
+    const overlay = p.status==='vendido' ? `<div class="sold-overlay"><span>Vendido</span></div>` : '';
+    const badge = p.status==='reservado' ? `<div class="status-badge reservado">Reservado</div>` : '';
+    return `<div class="product-card${p.status==='vendido'?' sold':''}" onclick="openProduct(${p.id})">
+      <div style="position:relative;">${imgHtml}${overlay}${badge}
+        <div class="cond-badge ${condKey}">${p.condition}</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-price${p.status==='vendido'?' struck':''}">${fmt(p.price)}</div>
+        <div class="category-tag">${p.category}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(c) { currentFilter = c; render(); }
+function filterProducts() { currentSearch = document.getElementById('search-input').value; render(); }
+
+function openProduct(id) {
+  selectedProduct = products.find(p => p.id === id);
+  if (!selectedProduct) return;
+  carouselIndex = 0;
+
+  const track = document.getElementById('carousel-track');
+  const dots = document.getElementById('carousel-dots');
+  const imgs = selectedProduct.images && selectedProduct.images.length > 0 ? selectedProduct.images : null;
+
+  if (imgs) {
+    track.innerHTML = imgs.map(s => `<img src="${s}" class="carousel-img" alt="">`).join('');
+    dots.innerHTML = imgs.map((_,i) => `<div class="dot${i===0?' active':''}" onclick="goCarousel(${i})"></div>`).join('');
+    document.getElementById('car-prev').style.display = imgs.length > 1 ? '' : 'none';
+    document.getElementById('car-next').style.display = imgs.length > 1 ? '' : 'none';
+  } else {
+    track.innerHTML = `<div style="min-width:100%;aspect-ratio:4/3;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:80px;">${selectedProduct.emoji||'📦'}</div>`;
+    dots.innerHTML = '';
+    document.getElementById('car-prev').style.display = 'none';
+    document.getElementById('car-next').style.display = 'none';
+  }
+
+  document.getElementById('modal-title').textContent = selectedProduct.name;
+  document.getElementById('modal-price').textContent = fmt(selectedProduct.price);
+  document.getElementById('modal-price').className = 'modal-price' + (selectedProduct.status==='vendido'?' struck':'');
+
+  const condKey = selectedProduct.condition.replace(' ', '-');
+  document.getElementById('modal-badges').innerHTML =
+    `<span class="modal-badge cond-badge ${condKey}" style="position:static">${selectedProduct.condition}</span>
+     <span class="modal-badge" style="background:var(--cream);color:var(--text-mid);border:1px solid var(--border)">${selectedProduct.category}</span>`;
+
+  const banner = document.getElementById('modal-status-banner');
+  if (selectedProduct.status==='vendido') {
+    banner.style.display = 'block';
+    banner.style.background = 'var(--text-dark)';
+    banner.style.color = 'var(--cream)';
+    banner.textContent = '✓ Este artículo ya fue vendido';
+  } else if (selectedProduct.status==='reservado') {
+    banner.style.display = 'block';
+    banner.style.background = 'var(--gold-light)';
+    banner.style.color = 'var(--gold)';
+    banner.textContent = '⏳ Este artículo está reservado';
+  } else {
+    banner.style.display = 'none';
+  }
+
+  document.getElementById('modal-desc').textContent = selectedProduct.description || '';
+  const delivDiv = document.getElementById('modal-delivery');
+  if (selectedProduct.delivery) {
+    delivDiv.style.display = 'flex';
+    document.getElementById('modal-delivery-text').textContent = 'Entrega: ' + selectedProduct.delivery;
+  } else { delivDiv.style.display = 'none'; }
+
+  const wa = selectedProduct.whatsapp || '';
+  const waMsg = encodeURIComponent(`Hola! Me interesa "${selectedProduct.name}" que vi en tu publicación por mudanza.`);
+  const waLink = wa ? `https://wa.me/${wa}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
+
+  const actions = document.getElementById('modal-actions');
+  let adminHtml = '';
+  if (isAdmin) {
+    adminHtml = `
+      <div class="admin-section-title">Gestionar publicación</div>
+      <div class="status-row">
+        <button class="btn-status${selectedProduct.status==='reservado'?' active-reservado':''}" onclick="toggleStatus('reservado')">
+          ${selectedProduct.status==='reservado'?'✓ ':''}Reservado
+        </button>
+        <button class="btn-status${selectedProduct.status==='vendido'?' active-vendido':''}" onclick="toggleStatus('vendido')">
+          ${selectedProduct.status==='vendido'?'✓ ':''}Vendido
+        </button>
+      </div>
+      <button class="btn-status" onclick="openEditPhotos(${selectedProduct.id})" style="gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Editar fotos
+      </button>
+      <button class="btn-delete" onclick="deleteProduct(${selectedProduct.id})">🗑 Eliminar publicación</button>`;
+  }
+
+  actions.innerHTML = `
+    <a href="${waLink}" target="_blank" style="text-decoration:none">
+      <button class="btn-wa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Consultar por WhatsApp
+      </button>
+    </a>
+    ${adminHtml}`;
+
+  document.getElementById('product-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('product-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e, id) {
+  if (e.target === document.getElementById(id)) {
+    if (id === 'product-modal') closeModal();
+    else if (id === 'add-panel') closeAddPanel();
+  }
+}
+
+function carMove(dir) {
+  if (!selectedProduct || !selectedProduct.images || selectedProduct.images.length < 2) return;
+  carouselIndex = (carouselIndex + dir + selectedProduct.images.length) % selectedProduct.images.length;
+  goCarousel(carouselIndex);
+}
+
+function goCarousel(i) {
+  carouselIndex = i;
+  document.getElementById('carousel-track').style.transform = `translateX(-${i * 100}%)`;
+  document.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
+}
+
+document.getElementById('carousel-track').addEventListener('touchstart', e => { window._tsX = e.changedTouches[0].screenX; }, { passive: true });
+document.getElementById('carousel-track').addEventListener('touchend', e => {
+  const diff = window._tsX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 40) carMove(diff > 0 ? 1 : -1);
+}, { passive: true });
+
+async function toggleStatus(newStatus) {
+  if (!selectedProduct || !isAdmin) return;
+  const p = products.find(x => x.id === selectedProduct.id);
+  if (!p) return;
+  p.status = p.status === newStatus ? 'disponible' : newStatus;
+  selectedProduct = p;
+  await saveProducts();
+  render();
+  openProduct(p.id);
+}
+
+async function deleteProduct(id) {
+  if (!isAdmin) return;
+  if (!confirm('¿Eliminar esta publicación?')) return;
+  products = products.filter(p => p.id !== id);
+  await saveProducts();
+  closeModal();
+  render();
+}
+
+// Edit photos
+let editProductId = null;
+let editImages = [];
+
+function openEditPhotos(id) {
+  editProductId = id;
+  const p = products.find(x => x.id === id);
+  editImages = [...(p.images || [])];
+
+  const overlay = document.createElement('div');
+  overlay.id = 'edit-photo-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(26,23,20,0.6);z-index:300;display:flex;align-items:flex-end;';
+  overlay.innerHTML = `
+    <div style="background:var(--warm-white);border-radius:20px 20px 0 0;width:100%;max-height:85vh;overflow-y:auto;padding:20px 20px 40px;animation:slideUp 0.3s ease;max-width:480px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--text-dark);">Editar fotos</div>
+        <button onclick="closeEditPhotos()" style="background:none;border:none;font-size:22px;color:var(--text-mid);cursor:pointer">✕</button>
+      </div>
+      <div class="img-upload-area" style="margin-bottom:12px;">
+        <div style="font-size:28px;margin-bottom:8px">📷</div>
+        <div style="font-weight:500;color:var(--text-mid);margin-bottom:4px">Agregar más fotos</div>
+        <div>Tocá para seleccionar</div>
+        <input type="file" accept="image/*" multiple onchange="handleEditImages(event)">
+      </div>
+      <div class="img-preview-grid" id="edit-img-grid"></div>
+      <button class="btn-submit" style="margin-top:16px;" onclick="saveEditPhotos()">Guardar fotos</button>
+      <button class="btn-cancel" onclick="closeEditPhotos()">Cancelar</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  renderEditGrid();
+  closeModal();
+}
+
+function renderEditGrid() {
+  const grid = document.getElementById('edit-img-grid');
+  if (!grid) return;
+  grid.innerHTML = editImages.map((src, i) =>
+    `<div class="img-preview-item">
+      <img src="${src}" alt="">
+      <button class="remove-img" onclick="removeEditImg(${i})">✕</button>
+    </div>`
+  ).join('') + (editImages.length ? '' : `<div style="grid-column:1/-1;text-align:center;color:var(--text-light);font-size:13px;padding:16px;">Sin fotos aún</div>`);
+}
+
+function removeEditImg(i) {
+  editImages.splice(i, 1);
+  renderEditGrid();
+}
+
+function handleEditImages(e) {
+  Array.from(e.target.files).forEach(file => {
+    const r = new FileReader();
+    r.onload = ev => { editImages.push(ev.target.result); renderEditGrid(); };
+    r.readAsDataURL(file);
+  });
+}
+
+async function saveEditPhotos() {
+  const p = products.find(x => x.id === editProductId);
+  if (p) { p.images = [...editImages]; await saveProducts(); render(); }
+  closeEditPhotos();
+}
+
+function closeEditPhotos() {
+  const el = document.getElementById('edit-photo-overlay');
+  if (el) el.remove();
+}
+
+// Add product
+function openAddPanel() {
+  if (!isAdmin) return;
+  pendingImages = [];
+  document.getElementById('img-preview-grid').innerHTML = '';
+  ['form-name','form-price','form-desc','form-delivery','form-whatsapp'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('add-panel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAddPanel() {
+  document.getElementById('add-panel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleImages(e) {
+  Array.from(e.target.files).forEach(file => {
+    const r = new FileReader();
+    r.onload = ev => { pendingImages.push(ev.target.result); renderPendingGrid(); };
+    r.readAsDataURL(file);
+  });
+}
+
+function renderPendingGrid() {
+  document.getElementById('img-preview-grid').innerHTML = pendingImages.map((src, i) =>
+    `<div class="img-preview-item"><img src="${src}" alt=""><button class="remove-img" onclick="removePending(${i})">✕</button></div>`
+  ).join('');
+}
+
+function removePending(i) { pendingImages.splice(i, 1); renderPendingGrid(); }
+
+async function submitProduct() {
+  if (!isAdmin) return;
+  const name = document.getElementById('form-name').value.trim();
+  const price = document.getElementById('form-price').value;
+  if (!name || !price) { alert('Completá el nombre y el precio'); return; }
+  const cat = document.getElementById('form-category').value;
+  products.unshift({
+    id: Date.now(), name, price: Number(price), category: cat,
+    condition: document.getElementById('form-condition').value,
+    description: document.getElementById('form-desc').value.trim(),
+    delivery: document.getElementById('form-delivery').value.trim(),
+    whatsapp: document.getElementById('form-whatsapp').value.trim(),
+    status: 'disponible', images: [...pendingImages], emoji: EMOJIS[cat] || '📦'
+  });
+  await saveProducts();
+  closeAddPanel();
+  render();
+}
+</script>
+</body>
+</html>
